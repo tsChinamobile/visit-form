@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>走访记录系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+        
+        /* 用户端样式 */
+        .user-header {
+            background: linear-gradient(135deg, #1890ff, #096dd9);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+        }
+        
+        .user-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .form-container {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+        
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .form-group label .required {
+            color: #ff4d4f;
+            margin-left: 2px;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1);
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .photo-upload {
+            border: 2px dashed #d9d9d9;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .photo-upload:hover {
+            border-color: #1890ff;
+            background: #f0f7ff;
+        }
+        
+        .photo-upload input {
+            display: none;
+        }
+        
+        .photo-upload-icon {
+            font-size: 32px;
+            color: #1890ff;
+            margin-bottom: 8px;
+        }
+        
+        .photo-preview {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .photo-preview img {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1890ff, #096dd9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .submit-btn:disabled {
+            background: #d9d9d9;
+            cursor: not-allowed;
+        }
+        
+        /* 管理端样式 */
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .admin-header h1 {
+            color: #1890ff;
+            font-size: 24px;
+        }
+        
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+        
+        .btn-primary {
+            background: #1890ff;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #096dd9;
+        }
+        
+        .btn-success {
+            background: #52c41a;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #389e0d;
+        }
+        
+        .btn-danger {
+            background: #ff4d4f;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #cf1322;
+        }
+        
+        .btn-default {
+            background: white;
+            border: 1px solid #d9d9d9;
+            color: #333;
+        }
+        
+        .btn-default:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .data-table {
+            width: 100%;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .data-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .data-table th {
+            background: #fafafa;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .data-table tr:hover {
+            background: #f5f7fa;
+        }
+        
+        .data-table td {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btns .btn {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        
+        /* 模态框 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        .modal-overlay.hidden {
+            display: none;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .modal-header h3 {
+            font-size: 16px;
+            color: #333;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .detail-item {
+            margin-bottom: 16px;
+        }
+        
+        .detail-item label {
+            display: block;
+            color: #999;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+        
+        .detail-item p {
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .detail-photos {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .detail-photos img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+        
+        /* 成功提示 */
+        .success-toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 8px;
+            z-index: 2000;
+            display: none;
+        }
+        
+        .success-toast.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        /* 统计卡片 */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .stat-card h4 {
+            color: #999;
+            font-size: 12px;
+            font-weight: 400;
+            margin-bottom: 8px;
+        }
+        
+        .stat-card .value {
+            color: #1890ff;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .admin-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .data-table {
+                overflow-x: auto;
+            }
+            
+            .data-table table {
+                min-width: 800px;
+            }
+            
+            .detail-photos {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- 用户端 -->
+    <div id="userApp">
+        <div class="user-header">
+            <h1>走访记录表单</h1>
+        </div>
+        
+        <div class="form-container">
+            <div class="form-card">
+                <form id="visitForm">
+                    <div class="form-group">
+                        <label>走访地点 <span class="required">*</span></label>
+                        <input type="text" name="location" required placeholder="请输入走访地点">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>走访时间 <span class="required">*</span></label>
+                        <input type="datetime-local" name="visitTime" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>走访人姓名 <span class="required">*</span></label>
+                        <input type="text" name="visitor" required placeholder="请输入走访人姓名">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>走访对象 <span class="required">*</span></label>
+                        <input type="text" name="target" required placeholder="请输入走访对象">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>走访内容 <span class="required">*</span></label>
+                        <textarea name="content" required placeholder="请详细记录走访情况"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>发现问题</label>
+                        <textarea name="issues" placeholder="请描述发现的问题（选填）"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>整改建议</label>
+                        <textarea name="suggestions" placeholder="请提出整改建议（选填）"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>现场照片</label>
+                        <div class="photo-upload" onclick="document.getElementById('photoInput').click()">
+                            <div class="photo-upload-icon">📷</div>
+                            <div>点击上传照片</div>
+                            <div style="font-size: 12px; color: #999; margin-top: 4px;">最多上传3张</div>
+                            <input type="file" id="photoInput" accept="image/*" multiple onchange="handlePhotoUpload(this)">
+                        </div>
+                        <div class="photo-preview" id="photoPreview"></div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" id="submitBtn">提交记录</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 管理端 -->
+    <div id="adminApp" class="hidden">
+        <div class="admin-container">
+            <div class="admin-header">
+                <h1>📋 走访记录管理</h1>
+                <div class="admin-actions">
+                    <button class="btn btn-success" onclick="exportData()">📥 导出Excel</button>
+                    <button class="btn btn-default" onclick="switchToUser()">📝 填写表单</button>
+                </div>
+            </div>
+            
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <h4>总记录数</h4>
+                    <div class="value" id="totalCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h4>本月记录</h4>
+                    <div class="value" id="monthCount">0</div>
+                </div>
+            </div>
+            
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="搜索走访地点、走访人、走访对象..." oninput="filterData()">
+                <button class="btn btn-primary" onclick="filterData()">搜索</button>
+            </div>
+            
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>走访地点</th>
+                            <th>走访时间</th>
+                            <th>走访人</th>
+                            <th>走访对象</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-state-icon">📭</div>
+                    <div>暂无走访记录</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 详情模态框 -->
+    <div class="modal-overlay hidden" id="detailModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>记录详情</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalContent">
+            </div>
+        </div>
+    </div>
+    
+    <!-- 成功提示 -->
+    <div class="success-toast" id="successToast">
+        <div style="text-align: center;">
+            <div style="font-size: 32px; margin-bottom: 8px;">✅</div>
+            <div>提交成功！</div>
+        </div>
+    </div>
+    
+    <script>
+        // 数据存储key
+        const STORAGE_KEY = 'visit_records';
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('mode') === 'admin') {
+                switchToAdmin();
+            } else {
+                // 设置默认时间为当前时间
+                const now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                document.querySelector('input[name="visitTime"]').value = now.toISOString().slice(0, 16);
+            }
+            renderTable();
+            updateStats();
+        });
+        
+        // 照片处理
+        let photoData = [];
+        
+        function handlePhotoUpload(input) {
+            const files = input.files;
+            const preview = document.getElementById('photoPreview');
+            photoData = [];
+            preview.innerHTML = '';
+            
+            for (let i = 0; i < Math.min(files.length, 3); i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    photoData.push(e.target.result);
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // 表单提交
+        document.getElementById('visitForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const form = e.target;
+            const formData = {
+                id: Date.now(),
+                location: form.location.value,
+                visitTime: form.visitTime.value,
+                visitor: form.visitor.value,
+                target: form.target.value,
+                content: form.content.value,
+                issues: form.issues.value,
+                suggestions: form.suggestions.value,
+                photos: photoData,
+                createTime: new Date().toISOString()
+            };
+            
+            // 保存数据
+            const records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            records.unshift(formData);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            
+            // 显示成功提示
+            const toast = document.getElementById('successToast');
+            toast.classList.add('show');
+            
+            // 重置表单
+            form.reset();
+            photoData = [];
+            document.getElementById('photoPreview').innerHTML = '';
+            
+            // 重新设置时间
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.querySelector('input[name="visitTime"]').value = now.toISOString().slice(0, 16);
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        });
+        
+        // 切换到管理端
+        function switchToAdmin() {
+            document.getElementById('userApp').classList.add('hidden');
+            document.getElementById('adminApp').classList.remove('hidden');
+            renderTable();
+            updateStats();
+        }
+        
+        // 切换到用户端
+        function switchToUser() {
+            document.getElementById('adminApp').classList.add('hidden');
+            document.getElementById('userApp').classList.remove('hidden');
+        }
+        
+        // 获取所有记录
+        function getRecords() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        }
+        
+        // 渲染表格
+        function renderTable() {
+            const records = getRecords();
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            
+            let filteredRecords = records;
+            if (searchText) {
+                filteredRecords = records.filter(r => 
+                    r.location.toLowerCase().includes(searchText) ||
+                    r.visitor.toLowerCase().includes(searchText) ||
+                    r.target.toLowerCase().includes(searchText)
+                );
+            }
+            
+            const tbody = document.getElementById('tableBody');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (filteredRecords.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            tbody.innerHTML = filteredRecords.map((record, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${record.location}</td>
+                    <td>${formatDateTime(record.visitTime)}</td>
+                    <td>${record.visitor}</td>
+                    <td>${record.target}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn btn-primary" onclick="viewDetail(${record.id})">查看</button>
+                            <button class="btn btn-danger" onclick="deleteRecord(${record.id})">删除</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // 搜索过滤
+        function filterData() {
+            renderTable();
+        }
+        
+        // 更新统计
+        function updateStats() {
+            const records = getRecords();
+            const now = new Date();
+            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+            
+            const monthRecords = records.filter(r => new Date(r.createTime) >= monthStart);
+            
+            document.getElementById('totalCount').textContent = records.length;
+            document.getElementById('monthCount').textContent = monthRecords.length;
+        }
+        
+        // 查看详情
+        function viewDetail(id) {
+            const records = getRecords();
+            const record = records.find(r => r.id === id);
+            
+            if (!record) return;
+            
+            const modalContent = document.getElementById('modalContent');
+            const photosHtml = record.photos && record.photos.length > 0 
+                ? `<div class="detail-photos">
+                    ${record.photos.map(p => `<img src="${p}" alt="现场照片">`).join('')}
+                   </div>` 
+                : '<p style="color: #999;">无照片</p>';
+            
+            modalContent.innerHTML = `
+                <div class="detail-item">
+                    <label>走访地点</label>
+                    <p>${record.location}</p>
+                </div>
+                <div class="detail-item">
+                    <label>走访时间</label>
+                    <p>${formatDateTime(record.visitTime)}</p>
+                </div>
+                <div class="detail-item">
+                    <label>走访人</label>
+                    <p>${record.visitor}</p>
+                </div>
+                <div class="detail-item">
+                    <label>走访对象</label>
+                    <p>${record.target}</p>
+                </div>
+                <div class="detail-item">
+                    <label>走访内容</label>
+                    <p>${record.content}</p>
+                </div>
+                <div class="detail-item">
+                    <label>发现问题</label>
+                    <p>${record.issues || '无'}</p>
+                </div>
+                <div class="detail-item">
+                    <label>整改建议</label>
+                    <p>${record.suggestions || '无'}</p>
+                </div>
+                <div class="detail-item">
+                    <label>现场照片</label>
+                    ${photosHtml}
+                </div>
+                <div class="detail-item">
+                    <label>提交时间</label>
+                    <p>${formatDateTime(record.createTime)}</p>
+                </div>
+            `;
+            
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+        
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+        
+        // 删除记录
+        function deleteRecord(id) {
+            if (!confirm('确定要删除这条记录吗？')) return;
+            
+            const records = getRecords();
+            const newRecords = records.filter(r => r.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(newRecords));
+            
+            renderTable();
+            updateStats();
+        }
+        
+        // 导出Excel
+        function exportData() {
+            const records = getRecords();
+            
+            if (records.length === 0) {
+                alert('没有数据可导出');
+                return;
+            }
+            
+            // 创建CSV内容
+            let csvContent = '\uFEFF'; // BOM for UTF-8
+            csvContent += '序号,走访地点,走访时间,走访人,走访对象,走访内容,发现问题,整改建议,提交时间\n';
+            
+            records.forEach((record, index) => {
+                const row = [
+                    index + 1,
+                    record.location,
+                    formatDateTime(record.visitTime),
+                    record.visitor,
+                    record.target,
+                    record.content.replace(/,/g, '，').replace(/\n/g, ' '),
+                    record.issues ? record.issues.replace(/,/g, '，').replace(/\n/g, ' ') : '',
+                    record.suggestions ? record.suggestions.replace(/,/g, '，').replace(/\n/g, ' ') : '',
+                    formatDateTime(record.createTime)
+                ];
+                csvContent += row.join(',') + '\n';
+            });
+            
+            // 下载文件
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `走访记录_${formatDateForFile(new Date())}.csv`;
+            link.click();
+        }
+        
+        // 格式化日期时间
+        function formatDateTime(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        // 格式化日期（文件下载用）
+        function formatDateForFile(date) {
+            return date.toISOString().slice(0, 10);
+        }
+        
+        // 点击模态框外部关闭
+        document.getElementById('detailModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
